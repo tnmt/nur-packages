@@ -10,19 +10,27 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "sozoro-bridge";
-  version = "1.139.1";
+  version = "1.145.0";
 
   src = fetchFromGitHub {
     owner = "K9i-0";
     repo = "sozoro";
     rev = "bridge/v${finalAttrs.version}";
-    hash = "sha256-pAkHcg17J3vdlOB1VYz+yM7V9bs/GL4akK+i/1Z+9Sc=";
+    hash = "sha256-gSjYhBwMbZOJNixtlYmEG4UTtAZeOU/IW1drOTQ74+w=";
   };
 
-  patches = [ ./sdk-process-claude-path.patch ];
+  # Let the wrapper pin the Claude Code binary; upstream offers no option for
+  # pathToClaudeCodeExecutable. Anchored on a single line instead of a diff so
+  # the frequent upstream edits around it don't break the update job.
+  postPatch = ''
+    substituteInPlace packages/bridge/src/sdk-process.ts \
+      --replace-fail \
+        'permissionMode: this._permissionMode ?? "default",' \
+        'permissionMode: this._permissionMode ?? "default", ...(process.env.CLAUDE_CODE_EXECUTABLE ? { pathToClaudeCodeExecutable: process.env.CLAUDE_CODE_EXECUTABLE } : {}),'
+  '';
 
   npmWorkspace = "packages/bridge";
-  npmDepsHash = "sha256-is/YGD/weiioYuFCS/pWUJIe3gFA5CofL9qCPrpufZg=";
+  npmDepsHash = "sha256-1GJ7t6Ge9+klCWw1aiGdZobEUAmnlG8pf/WWaH5+Hv0=";
 
   nodejs = nodejs_22;
 

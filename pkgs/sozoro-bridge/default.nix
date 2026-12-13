@@ -94,7 +94,12 @@ buildNpmPackage (finalAttrs: {
   meta = {
     description = "Bridge server connecting Claude Agent SDK and Codex CLI to mobile devices";
     homepage = "https://github.com/K9i-0/sozoro";
-    license = lib.licenses.mit;
+    # The bridge itself is MIT, but the wrapper pins the unfree claude-code;
+    # listing unfree keeps ci.nix from evaluating it without allowUnfree.
+    license = with lib.licenses; [
+      mit
+      unfree
+    ];
     mainProgram = "sozoro-bridge";
     platforms = lib.platforms.linux;
   };

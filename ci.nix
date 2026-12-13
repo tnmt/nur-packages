@@ -18,7 +18,11 @@ let
   isBuildable = p: let
     licenseFromMeta = p.meta.license or [];
     licenseList = if builtins.isList licenseFromMeta then licenseFromMeta else [licenseFromMeta];
-  in !(p.meta.broken or false) && builtins.all (license: license.free or true) licenseList;
+  in !(p.meta.broken or false)
+    && builtins.all (license: license.free or true) licenseList
+    # A free package can still refuse to evaluate when a dependency is unfree
+    # (e.g. sozoro-bridge wraps claude-code), which aborts the whole dry-run.
+    && (builtins.tryEval (builtins.seq p.drvPath true)).success;
   isCacheable = p: !(p.preferLocalBuild or false);
   shouldRecurseForDerivations = p: isAttrs p && p.recurseForDerivations or false;
 

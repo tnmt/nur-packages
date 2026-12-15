@@ -78,7 +78,7 @@ if stdenv.hostPlatform.isDarwin then
       runHook preInstall
       mkdir -p $out/Applications $out/bin
       cp -R *.app $out/Applications/
-      ln -s "$out/Applications/Asyar.app/Contents/MacOS/asyar" $out/bin/asyar
+      ln -s "$out/Applications/asyar.app/Contents/MacOS/asyar" $out/bin/asyar
       runHook postInstall
     '';
   }
@@ -95,6 +95,6 @@ else
 
     extraInstallCommands = ''
       install -Dm755 ${summon} $out/bin/asyar-summon
-      install -Dm644 ${contents}/asyar.desktop $out/share/applications/asyar.desktop || true
+      install -Dm644 ${contents}/asyar.desktop $out/share/applications/asyar.desktop
     '';
   }
